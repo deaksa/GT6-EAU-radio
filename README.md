@@ -1,13 +1,45 @@
 # GT6 EAU Radio 0.1
 
 FM/AM radio for AiNavi H6 GT6-EAU (QCM6125) and similar Choiceway/ZXW head units.
-The basics have run on a GT6-EAU unit. The RDS functions are tested against a simulated tuner only.
+It is used instead of the stock radio app, which stays installed.
+
+## Features
+✓ means confirmed on a GT6-EAU unit. Everything else is built, but has no recorded result from a unit yet.
+
+**Listening**
+- FM playback ✓
+- AM, and tuning by seek, single steps or a dial you can drag
+- Next and previous station with the steering wheel buttons ✓, or from the notification
+- AF and TA switches, a notice during traffic announcements, and seek by genre
+- Five tuner regions: Europe, North America, Latin America, OIRT and Japan
+
+**Stations**
+- Scan the band and save the stations you want ✓
+- Copy the frequencies stored in the stock radio
+- Edit the name, frequency, logo and order, and undo a delete
+- One station on several frequencies: recognised by its RDS name, learned while you listen, and tried in turn when
+  the signal is gone. Duplicates can be merged
+
+**Logos**
+- Search online by station name ✓, or choose a picture from the unit
+- Missing logos are picked automatically from the stations of your country
+
+**Internet streams**
+- Find a station's stream or enter its address, and test it in the editor
+- Plays the stream when the station can't be found on FM. You switch back to FM yourself
+
+**In the car**
+- Opens in place of the stock radio, from the Mode button and when the car starts. Turning this on runs a short test,
+  and undoes the change if it fails
+- Carries on after the car was off, if it was playing
+- Shows the station's name and logo over other apps for 3 seconds when you change station with the steering wheel
+- Sends the station name to the car's own display, if the car supports it. Toyotas with a Hiworld box have two ways to try
 
 ## Install
 1. Copy `gt6-eau-radio.apk` to a USB stick and open it on the unit, or run `adb install -r gt6-eau-radio.apk`.
 2. Close the stock radio, then open GT6 EAU Radio. No root is needed for the app itself.
 
-To remove it, uninstall it like any other app. The stock radio is left in place.
+To remove it, first turn off Settings > Use instead of the stock radio, then uninstall it like any other app. The stock radio is left in place.
 
 ## If something fails
 Run `adb logcat -s GT6EAURadio` while reproducing it. Settings > About shows the last tuner error.
