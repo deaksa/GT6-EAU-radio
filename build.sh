@@ -23,7 +23,7 @@ else
   KEYSTORE_PASSWORD=testing
   KEY_ALIAS=h6radio
   [ -f "$KEYSTORE" ] || keytool -genkeypair -keystore "$KEYSTORE" -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD" \
-    -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=GT6 EAU Radio test"
+    -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=GT6-EAU Radio test"
 fi
 export KEYSTORE_PASSWORD
 apksigner sign --ks "$KEYSTORE" --ks-pass env:KEYSTORE_PASSWORD --ks-key-alias "${KEY_ALIAS:-h6radio}" \

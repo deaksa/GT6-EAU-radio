@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <application android:label="GT6 EAU Radio" android:icon="@mipmap/ic_launcher"
+    <application android:label="GT6-EAU Radio" android:icon="@mipmap/ic_launcher"
         android:allowBackup="true" android:usesCleartextTraffic="true"
         android:theme="@style/App">
         <activity android:name=".MainActivity" android:exported="true"

@@ -331,7 +331,7 @@ public final class TunerService extends Service {
             }
         });
 
-        session = new MediaSession(this, "GT6 EAU Radio");
+        session = new MediaSession(this, "GT6-EAU Radio");
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { play(); }
@@ -359,7 +359,7 @@ public final class TunerService extends Service {
 
     @Override public int onStartCommand(final Intent i, int flags, final int id) {
         // startForegroundService() obliges us to show the notification straight away.
-        startForeground(1, notification("GT6 EAU Radio", "", null, true));
+        startForeground(1, notification("GT6-EAU Radio", "", null, true));
         String a = i == null ? null : i.getAction();
         post(new Runnable() { @Override public void run() {
             if (i != null) {
@@ -602,7 +602,7 @@ public final class TunerService extends Service {
                         if (gateway != null) StockRadio.disable(TunerService.this, gateway);
                         // Still ours means the undo failed: show it as on, so it can be switched off again.
                         stock = StockRadio.isOurs(TunerService.this) ? "on"
-                                : "failed: " + (tried ? "the car didn't open GT6 EAU Radio" : "it couldn't be tested");
+                                : "failed: " + (tried ? "the car didn't open GT6-EAU Radio" : "it couldn't be tested");
                         takeOver.run();
                     }
                     publish();
