@@ -1,6 +1,9 @@
 # Gradle files
 .gradle/
 build/
+out/
+__pycache__/
+
 .kotlin/
 
 # Local configuration file (sdk path, etc)
@@ -16,6 +19,7 @@ captures/
 *.aab
 *.apk
 output-metadata.json
+*.idsig
 
 # IntelliJ
 *.iml
@@ -25,6 +29,7 @@ deploymentTargetDropDown.xml
 render.experimental.xml
 
 # Keystore files
+*.p12
 *.jks
 *.keystore
 
