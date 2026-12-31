@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>H6 Radio</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="app">
+  <section id="now" aria-label="Now playing">
+    <div id="nowTop">
+      <div class="logo" id="nowLogo"></div>
+      <div id="nowText">
+        <h1 id="nowName"></h1>
+        <p id="nowSub"></p>
+      </div>
+    </div>
+    <p id="freq"><span id="freqNum"></span> <span id="freqUnit"></span></p>
+    <div id="controls">
+      <button data-act="seekDown" aria-label="Seek down"><svg viewBox="0 0 24 24"><path d="M12 5v14L3 12zM21 5v14l-9-7z"/></svg></button>
+      <button data-act="stepDown" aria-label="Tune down one step"><svg viewBox="0 0 24 24"><path d="M5 10.6h14v2.8H5z"/></svg></button>
+      <button data-act="toggle" id="play" aria-label="Play or stop"></button>
+      <button data-act="stepUp" aria-label="Tune up one step"><svg viewBox="0 0 24 24"><path d="M10.6 5h2.8v5.6H19v2.8h-5.6V19h-2.8v-5.6H5v-2.8h5.6z"/></svg></button>
+      <button data-act="seekUp" aria-label="Seek up"><svg viewBox="0 0 24 24"><path d="M12 5v14l9-7zM3 5v14l9-7z"/></svg></button>
+    </div>
+    <div id="foot"><button data-act="keep" id="keep"></button><button data-act="online" id="online" hidden></button></div>
+  </section>
+
+  <section id="list" aria-label="Stations">
+    <header>
+      <div class="seg" id="band"><button data-act="bandFM">FM</button><button data-act="bandAM">AM</button></div>
+      <button data-act="af" id="af" class="flag" aria-label="Alternative frequencies">AF</button>
+      <button data-act="ta" id="ta" class="flag" aria-label="Traffic announcements">TA</button>
+      <span class="grow"></span>
+      <button data-act="scan">Scan</button>
+      <button data-act="edit" id="editBtn">Edit</button>
+      <button data-act="settings">Settings</button>
+    </header>
+    <div id="grid"></div>
+  </section>
+
+  <div id="dial" role="slider" aria-label="Tuning dial" tabindex="0"><svg id="dialSvg"></svg></div>
+</main>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

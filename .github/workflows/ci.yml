@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  BUILD_PACKAGES: aapt apksigner zipalign dalvik-exchange libandroid-23-java libandroid-json-org-java
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Install Android build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends $BUILD_PACKAGES
+      - name: Unit tests
+        run: |
+          mkdir -p build/test
+          javac -encoding UTF-8 -cp /usr/share/java/json-android.jar -d build/test src/app/h6radio/Stations.java src/app/h6radio/CarText.java test/StationsTest.java
+          java -cp build/test:/usr/share/java/json-android.jar app.h6radio.StationsTest
+      - name: Install the browser for the interface tests
+        run: |
+          pip install -r test/requirements.txt
+          playwright install --with-deps chromium
+      - name: Interface tests
+        run: python3 test/ui_test.py out
+      - name: Build (test key)
+        run: ./build.sh
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # On a private repository with the GitHub Free plan, remove this line and use repository secrets.
+    environment: release
+    permissions:
+      contents: write # to create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the tag matches the app version
+        run: |
+          version=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but AndroidManifest.xml says $version"
+            exit 1
+          fi
+      - name: Install Android build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends $BUILD_PACKAGES
+      - name: Build and sign
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          export KEYSTORE="$RUNNER_TEMP/key.p12"
+          trap 'rm -f "$KEYSTORE"' EXIT
+          (umask 077 && printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE")
+          ./build.sh
+      - name: Check the signing certificate
+        env:
+          EXPECTED: ${{ vars.SIGNING_CERT_SHA256 }}
+        run: |
+          actual=$(apksigner verify --print-certs h6radio.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          if [ -z "$actual" ] || [ "$actual" != "$EXPECTED" ]; then
+            echo "::error::Signed with $actual, expected '$EXPECTED'. Installed copies could not be updated."
+            exit 1
+          fi
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum h6radio.apk > h6radio.apk.sha256
+          gh release create "$GITHUB_REF_NAME" h6radio.apk h6radio.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
