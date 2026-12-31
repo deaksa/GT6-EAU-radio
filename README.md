@@ -1,4 +1,4 @@
-# GT6 EAU Radio 0.1
+# GT6 EAU Radio 0.2
 
 FM/AM radio for AiNavi H6 GT6-EAU (QCM6125) and similar Choiceway/ZXW head units.
 It is used instead of the stock radio app, which stays installed.
@@ -43,11 +43,12 @@ To remove it, first turn off Settings > Use instead of the stock radio, then uni
 
 ## If something fails
 Run `adb logcat -s GT6EAURadio` while reproducing it. Settings > About shows the last tuner error.
+If it doesn't come back with the car, open Settings > Carry on after starting the car > Start log.
 
 ## Build
 `./build.sh` (the packages it needs are listed at the top).
 `python3 test/ui_test.py out/` runs the interface tests (needs Playwright and Pillow).
-`test/StationsTest.java` tests the station rules (needs an org.json jar).
+`test/StationsTest.java` tests the station rules (needs an org.json jar), `test/CarPowerTest.java` what happens when the car goes off and on.
 
 ## Releases
 Push a tag that matches `android:versionName`, such as `v0.1`. Raise `android:versionCode` for every release, even though the version name restarted at 0.1.
@@ -74,7 +75,7 @@ uninstall first, which deletes the stations.
 - `StationCard.java`: the station card shown over other apps
 - `Stations.java`: recognises one station on several frequencies by its RDS name
 - `CarText.java`: messages for the display between the dials (Toyota with Hiworld box)
-- `StockRadio.java`: points the car's "radio app" setting at this app; `BootReceiver.java`: carries on after a start
+- `StockRadio.java`: points the car's "radio app" setting at this app; `BootReceiver.java`: carries on after a start; `CarPower.java`: what the car's power signals mean; `StartLog.java`: notes them for Settings
 - `Store.java`: presets, logos, logo search (radio-browser.info)
 - `assets/`: the interface
 

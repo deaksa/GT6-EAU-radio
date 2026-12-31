@@ -30,6 +30,8 @@ jobs:
           mkdir -p build/test
           javac -encoding UTF-8 -cp /usr/share/java/json-android.jar -d build/test src/app/h6radio/Stations.java src/app/h6radio/CarText.java test/StationsTest.java
           java -cp build/test:/usr/share/java/json-android.jar app.h6radio.StationsTest
+          javac -encoding UTF-8 -d build/test src/app/h6radio/CarPower.java test/CarPowerTest.java
+          java -cp build/test app.h6radio.CarPowerTest
       - name: Install the browser for the interface tests
         run: |
           pip install -r test/requirements.txt

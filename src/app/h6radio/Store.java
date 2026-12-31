@@ -27,7 +27,7 @@ import java.util.Set;
 final class Store {
     private static final int LOGO_PX = 320;
     private static final int MAX_DOWNLOAD = 5 * 1024 * 1024;
-    private static final String AGENT = "GT6EAURadio/0.1";
+    private static final String AGENT = "GT6EAURadio/0.2";
 
     private final AtomicFile file;
     final File logos;

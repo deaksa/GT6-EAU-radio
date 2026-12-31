@@ -218,6 +218,7 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void setCarText(int way) { TunerService s = service; if (s != null) s.setCarText(way); }
         @JavascriptInterface public String carReport() { TunerService s = service; return s == null ? "Not connected" : s.carReport(); }
+        @JavascriptInterface public String startReport() { TunerService s = service; return s == null ? "Not connected" : s.startReport(); }
         @JavascriptInterface public void setStreams(boolean on) { TunerService s = service; if (s != null) s.setStreams(on); }
         @JavascriptInterface public void rdsKey(boolean traffic) { TunerService s = service; if (s != null) s.rdsKey(traffic); }
         @JavascriptInterface public void genreSeek(int g) { TunerService s = service; if (s != null) s.genreSeek(g); }

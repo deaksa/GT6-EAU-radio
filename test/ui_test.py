@@ -125,6 +125,7 @@ async def main():
     await M(p,"M.s={...M.s,stock:'on'};onState({...M.s})"); ok(await b1.locator('.on').inner_text()=='On' and 'Testing' not in await b1.inner_text(),'swap confirmed')
     await M(p,"M.s={...M.s,stock:\"failed: the car didn't open GT6 EAU Radio\"};onState({...M.s})"); ok("didn't open" in await b1.inner_text() and await b1.locator('.on').inner_text()=='Off','failure explained'); await p.screenshot(path=OUT/'stock2.png')
     await b2.locator('text="Off"').click(); ok(await M(p,'M.calls.at(-1).join()')=='resume,false' and await b2.locator('text=Allow over').count()==0,'carry on can be turned off')
+    await b2.locator('text=Start log').click(); ok('contact off' in await p.inner_text('pre'),'start log'); await p.screenshot(path=OUT/'startlog.png'); await p.click('text="Back"'); ok(await b2.count()==1,'back from the start log'); await b2.scroll_into_view_if_needed(); await p.screenshot(path=OUT/'carryon.png')
     # automatic logos
     c = await b.new_context(viewport=dict(width=1280,height=480), device_scale_factor=1.5); await c.route('**/*', serve)
     au=[dict(id='a',name='Kossuth',freq=10040,band='FM',logo=''),dict(id='b',name='Retro',freq=10330,band='FM',logo='lmine.png'),dict(id='c',name='Unknown one',freq=9530,band='FM',logo=''),dict(id='d',name='',rds='TILOS',freq=9030,band='FM',logo=''),dict(id='e',name='Jazzy',freq=9090,band='FM',logo='',noLogo=True)]
