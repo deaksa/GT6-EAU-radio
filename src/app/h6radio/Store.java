@@ -27,7 +27,7 @@ import java.util.Set;
 final class Store {
     private static final int LOGO_PX = 320;
     private static final int MAX_DOWNLOAD = 5 * 1024 * 1024;
-    private static final String AGENT = "H6Radio/0.13";
+    private static final String AGENT = "GT6EAURadio/0.1";
 
     private final AtomicFile file;
     final File logos;
@@ -212,7 +212,7 @@ final class Store {
                 BitmapFactory.decodeFile(new File(logos, file).getPath(), o);
                 if (Math.max(o.outWidth, o.outHeight) >= 72) return file;
                 if (small == null) small = file;
-            } catch (Exception e) { android.util.Log.i("H6Radio", "logo " + icon + ": " + e); }
+            } catch (Exception e) { android.util.Log.i("GT6EAURadio", "logo " + icon + ": " + e); }
         }
         return small;
     }
@@ -295,12 +295,12 @@ final class Store {
                 String code = found == null || found.isEmpty() ? null : found.get(0).getCountryCode();
                 if (code != null && code.length() == 2) return code;
             }
-        } catch (Exception e) { android.util.Log.w("H6Radio", "country by GPS", e); }
+        } catch (Exception e) { android.util.Log.w("GT6EAURadio", "country by GPS", e); }
         try { // API 24
             Object r = Class.forName("android.icu.util.TimeZone").getMethod("getRegion", String.class)
                     .invoke(null, java.util.TimeZone.getDefault().getID());
             if (String.valueOf(r).matches("[A-Z]{2}")) return (String) r;
-        } catch (Exception e) { android.util.Log.w("H6Radio", "region", e); }
+        } catch (Exception e) { android.util.Log.w("GT6EAURadio", "region", e); }
         return java.util.Locale.getDefault().getCountry();
     }
 

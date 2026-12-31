@@ -38,7 +38,7 @@ import java.io.File;
  * microcontroller and must never block the screen.
  */
 public final class TunerService extends Service {
-    static final String TAG = "H6Radio";
+    static final String TAG = "GT6EAURadio";
     private static final String CHANNEL = "radio";
     private static final String ACTION_PREV = "app.h6radio.PREV";
     private static final String ACTION_NEXT = "app.h6radio.NEXT";
@@ -294,7 +294,7 @@ public final class TunerService extends Service {
             }
         });
 
-        session = new MediaSession(this, "H6 Radio");
+        session = new MediaSession(this, "GT6 EAU Radio");
         session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { play(); }
@@ -320,7 +320,7 @@ public final class TunerService extends Service {
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
         // startForegroundService() obliges us to show the notification straight away.
-        startForeground(1, notification("H6 Radio", "", null, true));
+        startForeground(1, notification("GT6 EAU Radio", "", null, true));
         String a = i == null ? null : i.getAction();
         if (ACTION_PREV.equals(a)) skip(-1);
         else if (ACTION_NEXT.equals(a)) skip(1);
@@ -530,7 +530,7 @@ public final class TunerService extends Service {
                         if (gateway != null) StockRadio.disable(TunerService.this, gateway);
                         // Still ours means the undo failed: show it as on, so it can be switched off again.
                         stock = StockRadio.isOurs(TunerService.this) ? "on"
-                                : "failed: " + (tried ? "the car didn't open H6 Radio" : "it couldn't be tested");
+                                : "failed: " + (tried ? "the car didn't open GT6 EAU Radio" : "it couldn't be tested");
                         takeOver.run();
                     }
                     publish();
@@ -1112,7 +1112,7 @@ public final class TunerService extends Service {
     }
 
     /**
-     * Up to 0.10 this app also adjusted the volume; Volume Doctor does that now. Put back, once,
+     * Early builds of this app also adjusted the volume; Volume Doctor does that now. Put back, once,
      * whatever the old part had left turned down.
      */
     private void handOver() {

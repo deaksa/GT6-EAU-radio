@@ -1,16 +1,16 @@
-# H6 Radio 0.13
+# GT6 EAU Radio 0.1
 
 FM/AM radio for AiNavi H6 GT6-EAU (QCM6125) and similar Choiceway/ZXW head units.
-0.2 has run on a GT6-EAU unit. The RDS functions since 0.4 are tested against a simulated tuner only.
+The basics have run on a GT6-EAU unit. The RDS functions are tested against a simulated tuner only.
 
 ## Install
-1. Copy `h6radio.apk` to a USB stick and open it on the unit, or run `adb install -r h6radio.apk`.
-2. Close the stock radio, then open H6 Radio. No root is needed for the app itself.
+1. Copy `gt6-eau-radio.apk` to a USB stick and open it on the unit, or run `adb install -r gt6-eau-radio.apk`.
+2. Close the stock radio, then open GT6 EAU Radio. No root is needed for the app itself.
 
 To remove it, uninstall it like any other app. The stock radio is left in place.
 
 ## If something fails
-Run `adb logcat -s H6Radio` while reproducing it. Settings > About shows the last tuner error.
+Run `adb logcat -s GT6EAURadio` while reproducing it. Settings > About shows the last tuner error.
 
 ## Build
 `./build.sh` (the packages it needs are listed at the top).
@@ -18,7 +18,7 @@ Run `adb logcat -s H6Radio` while reproducing it. Settings > About shows the las
 `test/StationsTest.java` tests the station rules (needs an org.json jar).
 
 ## Releases
-Push a tag that matches `android:versionName`, such as `v0.13`. Raise `android:versionCode` for every release.
+Push a tag that matches `android:versionName`, such as `v0.1`. Raise `android:versionCode` for every release, even though the version name restarted at 0.1.
 GitHub Actions runs the tests, signs the APK and attaches it to a GitHub release.
 
 One-time setup, in a `release` environment limited to `v*` tags:

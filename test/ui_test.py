@@ -123,7 +123,7 @@ async def main():
     p = await page(1280,480,seed,1.5); await p.click('[data-act=settings]'); b1=p.locator('.block',has_text='Use instead of'); b2=p.locator('.block',has_text='Carry on after')
     await p.screenshot(path=OUT/'stock.png'); await b1.locator('text="On"').click(); ok(await M(p,'M.calls.at(-1).join()')=='stock,true' and 'Testing' in await b1.inner_text() and await b1.locator('text="Off"').is_disabled(),'stock swap starts its test')
     await M(p,"M.s={...M.s,stock:'on'};onState({...M.s})"); ok(await b1.locator('.on').inner_text()=='On' and 'Testing' not in await b1.inner_text(),'swap confirmed')
-    await M(p,"M.s={...M.s,stock:\"failed: the car didn't open H6 Radio\"};onState({...M.s})"); ok("didn't open" in await b1.inner_text() and await b1.locator('.on').inner_text()=='Off','failure explained'); await p.screenshot(path=OUT/'stock2.png')
+    await M(p,"M.s={...M.s,stock:\"failed: the car didn't open GT6 EAU Radio\"};onState({...M.s})"); ok("didn't open" in await b1.inner_text() and await b1.locator('.on').inner_text()=='Off','failure explained'); await p.screenshot(path=OUT/'stock2.png')
     await b2.locator('text="Off"').click(); ok(await M(p,'M.calls.at(-1).join()')=='resume,false' and await b2.locator('text=Allow over').count()==0,'carry on can be turned off')
     # automatic logos
     c = await b.new_context(viewport=dict(width=1280,height=480), device_scale_factor=1.5); await c.route('**/*', serve)

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds h6radio.apk with Debian/Ubuntu packages only:
+# Builds gt6-eau-radio.apk with Debian/Ubuntu packages only:
 #   apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk-headless
 set -e
 cd "$(dirname "$0")"
@@ -23,10 +23,10 @@ else
   KEYSTORE_PASSWORD=testing
   KEY_ALIAS=h6radio
   [ -f "$KEYSTORE" ] || keytool -genkeypair -keystore "$KEYSTORE" -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD" \
-    -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=H6 Radio test"
+    -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=GT6 EAU Radio test"
 fi
 export KEYSTORE_PASSWORD
 apksigner sign --ks "$KEYSTORE" --ks-pass env:KEYSTORE_PASSWORD --ks-key-alias "${KEY_ALIAS:-h6radio}" \
-  --out h6radio.apk build/aligned.apk
-apksigner verify --min-sdk-version 26 h6radio.apk
-echo "Built h6radio.apk"
+  --out gt6-eau-radio.apk build/aligned.apk
+apksigner verify --min-sdk-version 26 gt6-eau-radio.apk
+echo "Built gt6-eau-radio.apk"

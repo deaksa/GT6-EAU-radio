@@ -1,4 +1,4 @@
-# H6 Radio
+# GT6 EAU Radio
 
 Replacement for the stock FM radio app: editable stations, logos, a clean landscape interface. Volume functions
 live in a separate app, Volume Doctor; keep them out of here.
@@ -7,7 +7,9 @@ live in a separate app, Volume Doctor; keep them out of here.
 - `./build.sh` builds with a throwaway key; `python3 test/ui_test.py out` writes screenshots to `out/`. Look at them after interface changes.
 - `test/mock.js` stands in for `window.Native`. A new bridge method needs a stub there.
 - Never commit a key or password. The release key is not on this machine unless the user put it there; ask, don't generate a new one.
-- Every release: raise `versionCode` and `versionName` in `AndroidManifest.xml`, and the version text in `assets/app.js`.
+- Every release: raise `versionCode` and `versionName` in `AndroidManifest.xml`, and the version text in `assets/app.js` and `Store.java`.
+- The app was called H6 Radio, up to 0.13 (`versionCode` 13), and restarted at 0.1 with `versionCode` 14. The code must keep going up, or Android refuses the update.
+  The package `app.h6radio` and the key alias `h6radio` keep the old name on purpose: changing the package makes it a different app, without the saved stations.
 - Plain Java 8 without lambdas or libraries, compiled against API 23 with Debian's tools. Newer APIs are called by reflection.
   Moving to Gradle and the current SDK would lift both limits: keep the package name, the key, `minSdk 26` and `targetSdk 29`.
   Raising `targetSdk` is a separate job: 30 blocks custom toasts from the background, 31 needs PendingIntent flags,
@@ -35,14 +37,14 @@ Apps reach them through the exported service `com.szchoiceway.eventcenter/.Event
 - Internet streams use Android audio, so the tuner is released first (`exitCurMode`).
 - `presets.json`: `{id, name, freq, band, logo, auto, noLogo, alts: [freq], rds, stream}`. Stay compatible with it: the user's stations are in there.
 
-## State at 0.13
-Confirmed on the unit: sound, scan, saving stations, steering wheel buttons, logo search (all in 0.2); frequency on the car's display.
+## State at 0.1
+Confirmed on the unit: sound, scan, saving stations, steering wheel buttons, logo search; frequency on the car's display.
 Built since, no result from the unit yet:
 - AF, TA, genre; grouping by RDS name, merging, learning frequencies
-- country-first and automatic logos (0.5, 0.7)
-- internet streams and the switch from FM (0.6)
-- station name to the car's display: `setValidModeInfor` (0.8) was sent on the unit, but the display kept showing the frequency. 0.13 sends a Hiworld box's own messages instead (`CarText`): title line, or the name in the frequency field. Which one the display shows is untested.
-- station card over other apps (0.9): its looks have never been seen, only the settings page
-Untested on the unit (0.12): `StockRadio` points the gateway setting `Set_CustomizedRadioPackage` at this app (read via SysVar, written via `changeSetup`), then tests it with `postRunModeActivity(1)` and undoes it on failure. `BootReceiver`/`afterBoot`/`settle` carry on after the car was off if `wasPlaying` was noted. Confirmed by the user on the unit: without this, starting the car opens the stock radio.
+- country-first and automatic logos
+- internet streams and the switch from FM
+- station name to the car's display: `setValidModeInfor` was sent on the unit, but the display kept showing the frequency. This version sends a Hiworld box's own messages instead (`CarText`): title line, or the name in the frequency field. Which one the display shows is untested.
+- station card over other apps: its looks have never been seen, only the settings page
+Untested on the unit: `StockRadio` points the gateway setting `Set_CustomizedRadioPackage` at this app (read via SysVar, written via `changeSetup`), then tests it with `postRunModeActivity(1)` and undoes it on failure. `BootReceiver`/`afterBoot`/`settle` carry on after the car was off if `wasPlaying` was noted. Confirmed by the user on the unit: without this, starting the car opens the stock radio.
 
 Known limits: no return from stream to FM by itself.
