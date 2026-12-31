@@ -10,10 +10,12 @@ import android.util.Log;
 public final class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
         SharedPreferences p = c.getSharedPreferences("radio", Context.MODE_PRIVATE);
-        if (!p.getBoolean("autoResume", true) || !p.getBoolean("wasPlaying", false)) return;
+        boolean on = p.getBoolean("autoResume", true), playing = p.getBoolean("wasPlaying", false);
+        StartLog.add(c, "boot signal, carry on: " + on + ", was playing: " + playing);
+        if (!on || !playing) return;
         Intent s = new Intent(c, TunerService.class).setAction(TunerService.ACTION_BOOT);
         try { // API 26
             Context.class.getMethod("startForegroundService", Intent.class).invoke(c, s);
-        } catch (Exception e) { Log.e(TunerService.TAG, "boot", e); }
+        } catch (Exception e) { Log.e(TunerService.TAG, "boot", e); StartLog.add(c, "could not start: " + e); }
     }
 }

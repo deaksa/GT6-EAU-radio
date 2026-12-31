@@ -37,7 +37,7 @@ Apps reach them through the exported service `com.szchoiceway.eventcenter/.Event
 - Internet streams use Android audio, so the tuner is released first (`exitCurMode`).
 - `presets.json`: `{id, name, freq, band, logo, auto, noLogo, alts: [freq], rds, stream}`. Stay compatible with it: the user's stations are in there.
 
-## State at 0.1
+## State at 0.2
 Confirmed on the unit: sound, scan, saving stations, steering wheel buttons, logo search; frequency on the car's display.
 Built since, no result from the unit yet:
 - AF, TA, genre; grouping by RDS name, merging, learning frequencies
@@ -46,5 +46,10 @@ Built since, no result from the unit yet:
 - station name to the car's display: `setValidModeInfor` was sent on the unit, but the display kept showing the frequency. This version sends a Hiworld box's own messages instead (`CarText`): title line, or the name in the frequency field. Which one the display shows is untested.
 - station card over other apps: its looks have never been seen, only the settings page
 Untested on the unit: `StockRadio` points the gateway setting `Set_CustomizedRadioPackage` at this app (read via SysVar, written via `changeSetup`), then tests it with `postRunModeActivity(1)` and undoes it on failure. `BootReceiver`/`afterBoot`/`settle` carry on after the car was off if `wasPlaying` was noted. Confirmed by the user on the unit: without this, starting the car opens the stock radio.
+
+First result from the unit (before 0.2): with both start settings on and the permission given, nothing happened after the car was off and on.
+Since then, untested on the unit: `TunerService` stays running while the car is off, because the car's signals (`ACTION_ACC_OPEN_CLOSE_EVT`, `ACTION_ACC_SLEEP_STATUS_EVT`)
+only reach a running app and waking from sleep sends no boot signal. `CarPower` holds the rules for their order. While the car is off `exitCurMode` isn't called, since it overwrites `Sys_Last_Mode`.
+The radio may only come back if it was playing when the car went off. A force-stop by the unit would still defeat all this; the start log in Settings shows it as a gap without "app ended".
 
 Known limits: no return from stream to FM by itself.

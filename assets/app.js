@@ -655,14 +655,16 @@ function openSettings() {
     stockNote.textContent = st.stock === 'testing' ? 'Testing: the screen goes home and should come back here by itself…'
       : /^failed/.test(st.stock) ? `It didn’t work: ${st.stock.slice(8)}. The stock radio is set again.` : '';
     stockNote.hidden = !stockNote.textContent;
-    onOff(resumeRow, !!st.autoResume, v => { Native.setAutoResume(v); st = {...st, autoResume: v}; drawStart(); }, ...(st.autoResume ? allow() : []));
+    onOff(resumeRow, !!st.autoResume, v => { Native.setAutoResume(v); st = {...st, autoResume: v}; drawStart(); }, ...(st.autoResume ? allow() : []),
+      el('button', {textContent: 'Start log', onclick: () => startReport()}));
   };
   drawStart();
-  const carReport = () => {
-    const text = 'GT6 EAU Radio 0.1 car display\n' + Native.carReport();
-    openSheet({back: openSettings}, 'Car display report', el('div', {className: 'body scroll'}, el('pre', {textContent: text})),
+  const report = (title, text) => {
+    openSheet({back: openSettings}, title, el('div', {className: 'body scroll'}, el('pre', {textContent: text})),
       el('button', {textContent: 'Back', onclick: openSettings}), el('button', {className: 'main', textContent: 'Send', onclick: () => Native.share(text)}));
   };
+  const carReport = () => report('Car display report', 'GT6 EAU Radio 0.2 car display\n' + Native.carReport());
+  const startReport = () => report('Start log', 'GT6 EAU Radio 0.2 start log\n' + Native.startReport());
   const draw = () => regions.replaceChildren(...ZONES.map((z, i) => el('button', {
     textContent: z.name, className: st.zone === i ? 'on' : '', disabled: !st.ready,
     onclick: () => { Native.setZone(i); st = {...st, zone: i}; draw(); render(); },
@@ -705,7 +707,7 @@ function openSettings() {
       el('div', {style: 'height:10px'}),
       el('button', {textContent: 'Copy from the stock radio', disabled: !st.ready, onclick: importStock})),
     el('div', {className: 'block'}, el('h3', {textContent: 'About'}),
-      el('p', {className: 'note', textContent: 'GT6 EAU Radio 0.1. Tuner: ' + (st.ready ? 'connected' : 'not connected') + (st.error ? ' (' + st.error + ')' : '') + '. Logo and stream search use radio-browser.info.'}))),
+      el('p', {className: 'note', textContent: 'GT6 EAU Radio 0.2. Tuner: ' + (st.ready ? 'connected' : 'not connected') + (st.error ? ' (' + st.error + ')' : '') + '. Logo and stream search use radio-browser.info.'}))),
   el('button', {textContent: 'Close', onclick: closeSheet}));
 }
 

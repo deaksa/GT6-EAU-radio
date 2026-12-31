@@ -44,6 +44,7 @@ public final class TunerService extends Service {
     private static final String ACTION_NEXT = "app.h6radio.NEXT";
     private static final String ACTION_TOGGLE = "app.h6radio.TOGGLE";
     private static final String ACC_SLEEP = "com.szchoiceway.eventcenter.EventUtils.ACTION_ACC_SLEEP_STATUS_EVT";
+    private static final String ACC_CONTACT = "com.szchoiceway.eventcenter.EventUtils.ACTION_ACC_OPEN_CLOSE_EVT";
     private static final String MCU_CMD = "com.szchoiceway.eventcenter.EventUtils.ACTION_MCU_CMD_EVENT";
     private static final String MCU_DATA = "EventUtils.MCU_CMD_DATA";
     private static final String ZONE_KEY = "COM.SZCHOICEWAY_RADIO_ZONE_SETTINGS";
@@ -52,7 +53,7 @@ public final class TunerService extends Service {
     private static final int EVT_BAND = 1, EVT_FREQ = 3, EVT_NAME = 6;
     private static final int EVT_MODE_CHANGE = 4097, EVT_KEY = 4098,
             EVT_REVERSE_ON = 4099, EVT_REVERSE_OFF = 4100;
-    private static final int MODE_NONE = 99;
+    private static final int MODE_NONE = 99, LAST_SOURCE = 40; // above that: screens and states, not sound
     private static final int KEY_NEXT = 2, KEY_PREV = 3, KEY_NUM1 = 37, KEY_NUM6 = 42;
 
     interface Listener {
@@ -78,14 +79,13 @@ public final class TunerService extends Service {
     private boolean bound;
     private boolean playing;
     private boolean wantPlay;
-    private boolean resumeOnWake;
 
     // Carrying on after the car was off, against a stock radio that starts by itself.
     static final String ACTION_BOOT = "app.h6radio.BOOT";
-    private static final long SETTLE_MS = 6000, WAKE_MS = 15000;
+    private static final long SETTLE_MS = 6000, WAKE_MS = 15000, CLOSE_MS = 15000;
     private boolean autoResume;         // the setting
     private boolean wasPlaying;         // as noted on disk
-    private boolean carOff;
+    private final CarPower power = new CarPower();
     private long claimedAt, wokeAt;
     private int retakes;
     private String stock = "";          // replacing the stock radio: on, off, testing, or why it failed
@@ -190,38 +190,74 @@ public final class TunerService extends Service {
         }
     };
 
-    private final BroadcastReceiver sleep = new BroadcastReceiver() {
+    private final BroadcastReceiver carPower = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
-            final int awake = i.getIntExtra("ACC_Status", -1);
+            final int on = i.getIntExtra("ACC_Status", -1);
+            final boolean sleep = ACC_SLEEP.equals(i.getAction());
             post(new Runnable() { @Override public void run() {
-                if (awake == 0) {
-                    worker.removeCallbacks(forget);
-                    carOff = true;
-                    resumeOnWake = wantPlay || wasPlaying;
-                    if (online) { // no streaming into an empty car
-                        player.stop();
-                        online = false;
-                        playing = false;
-                        streamState = "";
-                        publish();
-                    }
-                } else if (awake == 1) {
-                    carOff = false;
-                    if (!resumeOnWake) return;
-                    resumeOnWake = false;
-                    if (!autoResume) {
-                        wantPlay = false;
-                        release();
-                        note(false);
-                        return;
-                    }
-                    wokeAt = SystemClock.elapsedRealtime();
-                    worker.postDelayed(showIfHidden, 6000);
-                    wantPlay = true;
-                    JSONObject p = preset(onlineId);
-                    if (p != null) tunePreset(p); else resume(); // FM may be back in reach
-                }
+                if (on == 0) carIsOff(sleep);
+                else if (on == 1) carIsOn(sleep ? "awake" : "contact on");
             } });
+        }
+    };
+
+    private void carIsOff(boolean sleep) {
+        boolean first = power.off(sleep, wantPlay || wasPlaying);
+        if (first) {
+            worker.removeCallbacks(forget);
+            worker.removeCallbacks(close);
+            worker.removeCallbacks(showIfHidden);
+            prefs.edit().putBoolean("carOff", true).commit(); // the power may go at any moment
+        }
+        log((sleep ? "going to sleep" : "contact off") + (first ? ", was playing: " + (wantPlay || wasPlaying) : ""));
+        if (sleep && online) { // no streaming into an empty car
+            player.stop();
+            online = false;
+            playing = false;
+            streamState = "";
+            publish();
+        }
+    }
+
+    private void carIsOn(String how) {
+        CarPower.Wake wake = power.on();
+        if (wake == null) return;
+        prefs.edit().putBoolean("carOff", false).apply();
+        boolean go = wake.carryOn || wasPlaying;
+        log(how + ", carry on: " + (go && autoResume) + ", was away: " + wake.away + ", " + source());
+        if (!go) return;
+        if (!autoResume) {
+            if (!wake.away) return;
+            wantPlay = false;
+            release();
+            note(false);
+            return;
+        }
+        wantPlay = true;
+        if (!wake.away) { resume(); return; }
+        wokeAt = SystemClock.elapsedRealtime();
+        worker.removeCallbacks(showIfHidden);
+        worker.postDelayed(showIfHidden, 6000);
+        if (!online) playing = false; // whatever we held before the sleep has to be claimed afresh
+        JSONObject p = preset(onlineId);
+        if (p != null) tunePreset(p); else resume(); // FM may be back in reach
+    }
+
+    private void log(String what) { StartLog.add(this, what); }
+
+    private String source() {
+        String mode = "?";
+        try { if (gateway != null) mode = String.valueOf(gateway.mode()); } catch (Exception e) { Log.w(TAG, "mode", e); }
+        return "source " + mode + ", last source " + sysVar("Sys_Last_Mode");
+    }
+
+    /** Our screen was closed and the car stayed on, so that was the listener. */
+    private final Runnable close = new Runnable() {
+        @Override public void run() {
+            power.settled();
+            log("closed by the listener");
+            note(false);
+            stopSelf();
         }
     };
 
@@ -275,6 +311,7 @@ public final class TunerService extends Service {
         streams = prefs.getBoolean("streams", true);
         autoResume = prefs.getBoolean("autoResume", true);
         wasPlaying = prefs.getBoolean("wasPlaying", false);
+        if (prefs.getBoolean("carOff", false)) power.restore(wasPlaying);
         carText = prefs.getInt("carWay", prefs.getBoolean("carText", false) ? CarText.LINE : CarText.OFF);
         cards = prefs.getBoolean("cards", true);
         card = new StationCard(this);
@@ -305,7 +342,9 @@ public final class TunerService extends Service {
         });
         session.setSessionActivity(openApp());
         makeChannel();
-        registerReceiver(sleep, new IntentFilter(ACC_SLEEP));
+        IntentFilter signals = new IntentFilter(ACC_SLEEP);
+        signals.addAction(ACC_CONTACT);
+        registerReceiver(carPower, signals);
 
         Intent i = new Intent(Gateway.ACTION).setPackage(Gateway.PACKAGE);
         try {
@@ -318,38 +357,62 @@ public final class TunerService extends Service {
         publishLater();
     }
 
-    @Override public int onStartCommand(Intent i, int flags, int id) {
+    @Override public int onStartCommand(final Intent i, int flags, final int id) {
         // startForegroundService() obliges us to show the notification straight away.
         startForeground(1, notification("GT6 EAU Radio", "", null, true));
         String a = i == null ? null : i.getAction();
+        post(new Runnable() { @Override public void run() {
+            if (i != null) {
+                worker.removeCallbacks(close);
+                power.settled();
+            } else {
+                // Android brought us back after ending the process. Only worth staying to wait for the car.
+                log("restarted by Android, car off: " + power.isOff());
+                if (!power.isOff()) stopSelf(id);
+            }
+        } });
         if (ACTION_PREV.equals(a)) skip(-1);
         else if (ACTION_NEXT.equals(a)) skip(1);
         else if (ACTION_TOGGLE.equals(a)) toggle();
-        else if (ACTION_BOOT.equals(a)) post(new Runnable() { @Override public void run() { afterBoot(0); } });
+        else if (ACTION_BOOT.equals(a)) post(new Runnable() { @Override public void run() {
+            power.on(); // the checks below do the carrying on
+            prefs.edit().putBoolean("carOff", false).apply();
+            log("unit started, " + source());
+            afterBoot(0);
+        } });
         post(new Runnable() { @Override public void run() { shownMeta = ""; publish(); } });
-        return START_NOT_STICKY;
+        return START_STICKY; // the car's signals only reach a running app
     }
 
     @Override public IBinder onBind(Intent i) { return new Local(); }
 
     @Override public void onTaskRemoved(Intent i) {
         post(new Runnable() { @Override public void run() {
+            // The unit may clear apps when the car goes off; that isn't the listener. Stay, or nothing hears the car start.
+            if (autoResume && power.screenClosed()) {
+                log("screen closed with the car off, staying");
+                return;
+            }
             wantPlay = false;
             release();
-            if (!carOff) note(false); // the unit clears apps when the car goes off; that isn't the listener
-            stopSelf();
+            if (power.isOff()) { stopSelf(); return; }
+            log("screen closed");
+            power.screenClosed();
+            worker.removeCallbacks(close);
+            worker.postDelayed(close, CLOSE_MS); // the car's signal may be right behind
         } });
     }
 
     @Override public void onDestroy() {
         listener = null;
-        unregisterReceiver(sleep);
+        unregisterReceiver(carPower);
         worker.removeCallbacks(poll);
         worker.post(new Runnable() { @Override public void run() {
             wantPlay = false;
             dead = true; // no notification may outlive the service
             card.hide();
-            release();
+            log("app ended, car off: " + power.isOff());
+            letGo(power.isOff());
             main.post(new Runnable() { @Override public void run() {
                 if (bound) unbindService(connection);
                 session.release();
@@ -370,6 +433,7 @@ public final class TunerService extends Service {
                 publish();   // the overlay permission may have changed meanwhile
                 now.onPresets(store.load());
                 now.onState(lastJson);
+                carIsOn("app on screen"); // if the signal was missed
             }
         } });
     }
@@ -490,6 +554,14 @@ public final class TunerService extends Service {
                 + "\nRadio app settings: " + StockRadio.describe(this) + " (" + stock + ")"
                 + "\nSending the name: " + (carText == CarText.OFF ? "off" : !toyota ? "on" : carText == CarText.LINE ? "as a text line" : "in place of the frequency")
                 + "\nLast sent: " + (sentToCar.length() == 0 ? "nothing" : sentToCar);
+    }
+
+    String startReport() {
+        return "Carry on: " + autoResume + ", over other apps: " + android.provider.Settings.canDrawOverlays(this)
+                + "\nRadio app settings: " + StockRadio.describe(this) + " (" + stock + ")"
+                + "\nLast source: " + sysVar("Sys_Last_Mode")
+                + "\nSleep time: " + sysVar("SYS_SLEEP_TIME") + ", sound manager: " + sysVar("Sys_SoundManager_Type")
+                + "\n\n" + StartLog.read(this);
     }
 
     void setAutoResume(final boolean on) {
@@ -712,14 +784,21 @@ public final class TunerService extends Service {
     /** Another source has the sound. */
     private void lost() {
         wantPlay = false;
-        release();
+        log("sound lost, car off: " + power.isOff());
+        letGo(power.isOff());
         worker.removeCallbacks(forget);
-        if (!carOff) worker.postDelayed(forget, 15000);
+        if (!power.isOff()) worker.postDelayed(forget, 15000);
     }
 
     /** Whether to carry on after the car was off. */
     private void note(boolean on) {
         worker.removeCallbacks(forget);
+        if (on) {
+            worker.removeCallbacks(close);
+            power.settled();
+        } else {
+            power.stopped();
+        }
         if (on == wasPlaying) return;
         wasPlaying = on;
         prefs.edit().putBoolean("wasPlaying", on).commit(); // the power may go at any moment
@@ -730,20 +809,25 @@ public final class TunerService extends Service {
      * over before it has started would only have it take over from us.
      */
     private void afterBoot(final int second) {
-        if (dead || listener != null || wantPlay) return; // the car opened us itself, or the listener did
+        if (dead || listener != null || wantPlay || power.isOff()) return; // the car opened us itself, or the listener did
         int mode = MODE_NONE;
         try { if (gateway != null) mode = gateway.mode(); } catch (Exception e) { Log.w(TAG, "mode", e); }
         if (gateway != null && mode == Gateway.SRC_RADIO) {
             wokeAt = SystemClock.elapsedRealtime();
+            log("the stock radio started, taking over");
             worker.postDelayed(takeOver, 1500);
-        } else if (mode != MODE_NONE && mode != 0) {
-            stopSelf(); // Bluetooth, CarPlay or something else is on
+        } else if (mode > 0 && mode <= LAST_SOURCE) {
+            log("something else plays, source " + mode);
+            note(false); // Bluetooth, CarPlay or the like: that is what the listener hears now
+            stopSelf();
         } else if (second >= 12 && gateway != null) {
             wokeAt = SystemClock.elapsedRealtime();
+            log("nothing plays, starting the radio, source " + mode);
             takeOver.run();
         } else if (second < 60) {
             worker.postDelayed(new Runnable() { @Override public void run() { afterBoot(second + 1); } }, 1000);
         } else {
+            log("the tuner service didn't answer");
             stopSelf();
         }
     }
@@ -754,7 +838,13 @@ public final class TunerService extends Service {
         try { startActivity(MainActivity.own(this)); } catch (Exception e) { Log.w(TAG, "show", e); }
     }
 
-    private void release() {
+    private void release() { letGo(false); }
+
+    /**
+     * Leaving the mode also makes the gateway note "no source" as the last one, so with the car going
+     * off the mode is kept: that note is what it may start from.
+     */
+    private void letGo(boolean keepSource) {
         audio.abandonAudioFocus(focus);
         if (online) {
             player.stop(); // onlineId stays, so Play picks the stream up again
@@ -763,7 +853,7 @@ public final class TunerService extends Service {
         } else if (playing && gateway != null) {
             try {
                 duck(false);
-                gateway.release();
+                if (!keepSource) gateway.release();
             } catch (Exception e) { Log.w(TAG, "release", e); }
         }
         playing = false;
