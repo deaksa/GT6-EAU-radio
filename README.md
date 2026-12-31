@@ -1,4 +1,4 @@
-# GT6 EAU Radio 0.2
+# GT6-EAU Radio 0.2
 
 FM/AM radio for AiNavi H6 GT6-EAU (QCM6125) and similar Choiceway/ZXW head units.
 It is used instead of the stock radio app, which stays installed.
@@ -37,7 +37,7 @@ It is used instead of the stock radio app, which stays installed.
 
 ## Install
 1. Copy `gt6-eau-radio.apk` to a USB stick and open it on the unit, or run `adb install -r gt6-eau-radio.apk`.
-2. Close the stock radio, then open GT6 EAU Radio. No root is needed for the app itself.
+2. Close the stock radio, then open GT6-EAU Radio. No root is needed for the app itself.
 
 To remove it, first turn off Settings > Use instead of the stock radio, then uninstall it like any other app. The stock radio is left in place.
 

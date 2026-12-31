@@ -1,4 +1,4 @@
-# GT6 EAU Radio
+# GT6-EAU Radio
 
 Replacement for the stock FM radio app: editable stations, logos, a clean landscape interface. Volume functions
 live in a separate app, Volume Doctor; keep them out of here.

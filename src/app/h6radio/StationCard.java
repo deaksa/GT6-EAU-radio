@@ -72,7 +72,7 @@ final class StationCard {
         p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         p.y = dp(20);
         p.windowAnimations = android.R.style.Animation_Toast;
-        p.setTitle("GT6 EAU Radio station");
+        p.setTitle("GT6-EAU Radio station");
         card.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 remove();

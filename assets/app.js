@@ -1,5 +1,5 @@
 'use strict';
-/* GT6 EAU Radio: the screen. The tuner itself lives behind window.Native (MainActivity.Bridge).
+/* GT6-EAU Radio: the screen. The tuner itself lives behind window.Native (MainActivity.Bridge).
    Frequencies are the tuner's own units: FM in 10 kHz (9480 = 94.8 MHz), AM in kHz. */
 const $ = s => document.querySelector(s);
 const ZONES = [ // the vendor's band plans; index = the tuner's region number
@@ -663,8 +663,8 @@ function openSettings() {
     openSheet({back: openSettings}, title, el('div', {className: 'body scroll'}, el('pre', {textContent: text})),
       el('button', {textContent: 'Back', onclick: openSettings}), el('button', {className: 'main', textContent: 'Send', onclick: () => Native.share(text)}));
   };
-  const carReport = () => report('Car display report', 'GT6 EAU Radio 0.2 car display\n' + Native.carReport());
-  const startReport = () => report('Start log', 'GT6 EAU Radio 0.2 start log\n' + Native.startReport());
+  const carReport = () => report('Car display report', 'GT6-EAU Radio 0.2 car display\n' + Native.carReport());
+  const startReport = () => report('Start log', 'GT6-EAU Radio 0.2 start log\n' + Native.startReport());
   const draw = () => regions.replaceChildren(...ZONES.map((z, i) => el('button', {
     textContent: z.name, className: st.zone === i ? 'on' : '', disabled: !st.ready,
     onclick: () => { Native.setZone(i); st = {...st, zone: i}; draw(); render(); },
@@ -672,10 +672,10 @@ function openSettings() {
   draw();
   openSheet({back: closeSheet, onState: () => { draw(); drawFollow(); drawStreams(); drawCar(); drawCards(); drawStart(); }}, 'Settings', el('div', {className: 'body scroll'},
     el('div', {className: 'block'}, el('h3', {textContent: 'Use instead of the stock radio'}),
-      el('p', {className: 'note', textContent: 'The Mode button and starting the car open GT6 EAU Radio. Turning it on runs a short test and undoes the change if it fails. Turn it off before you uninstall this app.'}),
+      el('p', {className: 'note', textContent: 'The Mode button and starting the car open GT6-EAU Radio. Turning it on runs a short test and undoes the change if it fails. Turn it off before you uninstall this app.'}),
       stockNote, el('div', {style: 'height:10px'}), stockRow),
     el('div', {className: 'block'}, el('h3', {textContent: 'Carry on after starting the car'}),
-      el('p', {className: 'note', textContent: 'If GT6 EAU Radio was playing when the car went off, it opens and plays again. Opening by itself needs the permission; without it only the sound comes back.'}),
+      el('p', {className: 'note', textContent: 'If GT6-EAU Radio was playing when the car went off, it opens and plays again. Opening by itself needs the permission; without it only the sound comes back.'}),
       el('div', {style: 'height:10px'}), resumeRow),
     el('div', {className: 'block'}, el('h3', {textContent: 'Follow stations between regions'}),
       el('p', {className: 'note', textContent: 'Learns every frequency a station uses from its RDS name. If a saved station can’t be heard, it tries its other frequencies.'}),
@@ -707,7 +707,7 @@ function openSettings() {
       el('div', {style: 'height:10px'}),
       el('button', {textContent: 'Copy from the stock radio', disabled: !st.ready, onclick: importStock})),
     el('div', {className: 'block'}, el('h3', {textContent: 'About'}),
-      el('p', {className: 'note', textContent: 'GT6 EAU Radio 0.2. Tuner: ' + (st.ready ? 'connected' : 'not connected') + (st.error ? ' (' + st.error + ')' : '') + '. Logo and stream search use radio-browser.info.'}))),
+      el('p', {className: 'note', textContent: 'GT6-EAU Radio 0.2. Tuner: ' + (st.ready ? 'connected' : 'not connected') + (st.error ? ' (' + st.error + ')' : '') + '. Logo and stream search use radio-browser.info.'}))),
   el('button', {textContent: 'Close', onclick: closeSheet}));
 }
 
