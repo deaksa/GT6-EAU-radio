@@ -53,6 +53,7 @@ If it doesn't come back with the car, open Settings > Carry on after starting th
 ## Releases
 Push a tag that matches `android:versionName`, such as `v0.1`. Raise `android:versionCode` for every release, even though the version name restarted at 0.1.
 GitHub Actions runs the tests, signs the APK and attaches it to a GitHub release.
+Without a computer: on the releases page, draft a new release with a new tag of that name on `main` and publish it. The signed APK is added to it a few minutes later.
 
 One-time setup, in a `release` environment limited to `v*` tags:
 
