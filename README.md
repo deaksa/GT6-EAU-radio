@@ -3,6 +3,14 @@
 FM/AM radio for AiNavi H6 GT6-EAU (QCM6125) and similar Choiceway/ZXW head units.
 It is used instead of the stock radio app, which stays installed.
 
+![Main screen: the station playing on the left, saved stations with logos on the right, the tuning dial below](docs/screenshots/main.png)
+
+| Scan for stations | Edit a station |
+| --- | --- |
+| ![Scan result: stations found on the FM band, with tick boxes](docs/screenshots/scan.png) | ![Station editor: name, frequency, logo and internet stream](docs/screenshots/editor.png) |
+
+The screenshots show the app's interface in a browser at 1920x720, with invented stations and logos.
+
 ## Features
 ✓ means confirmed on a GT6-EAU unit. Everything else is built, but has no recorded result from a unit yet.
 
@@ -48,6 +56,7 @@ If it doesn't come back with the car, open Settings > Carry on after starting th
 ## Build
 `./build.sh` (the packages it needs are listed at the top).
 `python3 test/ui_test.py out/` runs the interface tests (needs Playwright and Pillow).
+`python3 test/screenshots.py docs/screenshots` takes the screenshots above again.
 `test/StationsTest.java` tests the station rules (needs an org.json jar), `test/CarPowerTest.java` what happens when the car goes off and on.
 
 ## Releases
