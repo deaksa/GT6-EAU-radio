@@ -5,6 +5,7 @@ live in a separate app, Volume Doctor; keep them out of here.
 
 ## Working on it
 - `./build.sh` builds with a throwaway key; `python3 test/ui_test.py out` writes screenshots to `out/`. Look at them after interface changes.
+- `python3 test/screenshots.py docs/screenshots` retakes the README's screenshots, when those screens change. Only invented stations and logos there.
 - `test/mock.js` stands in for `window.Native`. A new bridge method needs a stub there.
 - Never commit a key or password. The release key is not on this machine unless the user put it there; ask, don't generate a new one.
 - Every release: raise `versionCode` and `versionName` in `AndroidManifest.xml`, and the version text in `assets/app.js` and `Store.java`.
